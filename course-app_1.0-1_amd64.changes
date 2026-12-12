@@ -1,0 +1,26 @@
+Format: 1.8
+Date: Mon, 07 Sep 2026 10:00:00 +0300
+Source: course-app
+Binary: course-app
+Built-For-Profiles: derivative.ubuntu noudeb
+Architecture: amd64
+Version: 1.0-1
+Distribution: unstable
+Urgency: medium
+Maintainer: Team <t@lab.io>
+Changed-By: Team <t@lab.io>
+Description:
+ course-app - Semester project web service
+Changes:
+ course-app (1.0-1) unstable; urgency=medium
+ .
+   * First release.
+Checksums-Sha1:
+ bca9ca06b46f8a6f6d6857ce6ab016b428116846 5684 course-app_1.0-1_amd64.buildinfo
+ f576f8d11f0e669db3801eb29b12916975f7d60c 16544236 course-app_1.0-1_amd64.deb
+Checksums-Sha256:
+ 46500c4bf4e8e14a75602ded96e0f8d3c0c8e054f26c3f784eefccd2fa8db898 5684 course-app_1.0-1_amd64.buildinfo
+ f593a4f23ec9d139eba30c950bfb097fcedc0accdd89077df51716a1afdaa060 16544236 course-app_1.0-1_amd64.deb
+Files:
+ dda3a4d3f4c892ae0022f23da84bd963 5684 web optional course-app_1.0-1_amd64.buildinfo
+ 700812c4417e409838c29231d5f30cbd 16544236 web optional course-app_1.0-1_amd64.deb

@@ -1,0 +1,9 @@
+Package: course-app
+Version: 1.0-1
+Architecture: amd64
+Maintainer: Team <t@lab.io>
+Installed-Size: 63096
+Depends: libc6 (>= 2.34)
+Section: web
+Priority: optional
+Description: Semester project web service

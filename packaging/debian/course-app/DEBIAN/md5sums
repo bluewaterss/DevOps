@@ -1,0 +1,4 @@
+36ab8f2d73038c9f0712f1426e0b8b72  usr/lib/course-app/memos
+7f806e3c41b9a2f38ba2b12a66cee1d9  usr/lib/course-app/start
+244de4c0218b13b8337e8ca5596a55ae  usr/lib/systemd/system/course-app.service
+727655bf5afdfdf4c2c3bcde6270091a  usr/share/doc/course-app/changelog.Debian.gz
