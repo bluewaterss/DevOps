@@ -1,14 +1,31 @@
 name: Build Docker v1 and v2
+
 on: [push, workflow_dispatch]
+
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.27.2'
+
+      - name: Prepare binary for Docker build
+        run: |
+          mkdir -p packaging/payload web/dist
+          echo '<html>Memos CI</html>' > web/dist/index.html
+          CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -ldflags='-s -w' -o packaging/payload/memos ./cmd/memos
+          ls -lh packaging/payload/memos
+
       - name: Build v1
-        run: docker build -t course-app:v1 -f Dockerfile .
+        run: docker build --build-arg APP_VERSION=v1 -t course-app:v1 -f Dockerfile .
+
       - name: Build v2
-        run: docker build -t course-app:v2 -f Dockerfile .
+        run: docker build --build-arg APP_VERSION=v2 -t course-app:v2 -f Dockerfile .
+
       - name: Show images and digests
         run: |
           docker images --digests course-app
