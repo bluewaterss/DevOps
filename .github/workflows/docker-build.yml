@@ -1,0 +1,16 @@
+name: Build Docker v1 and v2
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build v1
+        run: docker build -t course-app:v1 -f Dockerfile .
+      - name: Build v2
+        run: docker build -t course-app:v2 -f Dockerfile .
+      - name: Show images and digests
+        run: |
+          docker images --digests course-app
+          docker inspect course-app:v1 --format 'v1: {{.Id}}'
+          docker inspect course-app:v2 --format 'v2: {{.Id}}'
