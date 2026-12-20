@@ -1,0 +1,53 @@
+name: Security & Release Checks
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  security:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.27.2'
+
+      - name: Build image for scanning
+        run: |
+          mkdir -p packaging/payload web/dist
+          echo '<html>Memos CI</html>' > web/dist/index.html
+          CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -ldflags='-s -w' \
+            -o packaging/payload/memos ./cmd/memos
+          docker build --build-arg APP_VERSION=v2 -t course-app:v2 -f Dockerfile .
+
+      - name: Print commit and image digest
+        run: |
+          echo "COMMIT_SHA=$(git rev-parse HEAD)"
+          echo "IMAGE_ID=$(docker inspect course-app:v2 --format '{{.Id}}')"
+
+      - name: Scan secrets (Gitleaks)
+        run: |
+          docker run --rm -v "$PWD:/repo" zricethezav/gitleaks:latest \
+            detect --source /repo --no-git --verbose --redact
+
+      - name: Scan vulnerabilities (Trivy)
+        run: |
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock \
+            aquasec/trivy:latest image --format json --output /tmp/trivy.json course-app:v2
+          COUNT=$(jq '[.Results[]?.Vulnerabilities[]?] | length' /tmp/trivy.json)
+          echo "TRIVY_FINDINGS=$COUNT"
+
+      - name: Generate SBOM (Syft)
+        run: |
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock \
+            anchore/syft:latest course-app:v2 -o json=/tmp/sbom.json
+          echo "SBOM_COMPONENTS:"
+          jq -r '.artifacts[].name + " " + .artifacts[].version' /tmp/sbom.json 2>/dev/null | head -n 5 || \
+          jq -r '.artifacts[] | "\(.name) \(.version)"' /tmp/sbom.json | grep -E '^(alpine|musl|busybox|ssl_client)' | head -n 5
