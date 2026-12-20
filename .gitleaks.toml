@@ -1,0 +1,11 @@
+title = "gitleaks config for DevOps semester project"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "False positives in upstream Memos source"
+paths = [
+  '''server/auth/token_test\.go''',
+  '''web/src/components/Settings/AccessTokenSection\.tsx'''
+]

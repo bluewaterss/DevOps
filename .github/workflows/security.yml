@@ -17,7 +17,7 @@ jobs:
       - name: Set up Go
         uses: actions/setup-go@v5
         with:
-          go-version: '1.27.2'
+          go-version: 'stable'
 
       - name: Build image for scanning
         run: |
@@ -34,20 +34,22 @@ jobs:
 
       - name: Scan secrets (Gitleaks)
         run: |
-          docker run --rm -v "$PWD:/repo" zricethezav/gitleaks:latest \
-            detect --source /repo --no-git --verbose --redact
+          docker run --rm -v "$PWD:/repo" zricethezav/gitleaks:v8.18.4 \
+            detect --source /repo --no-git --config /repo/.gitleaks.toml --verbose --redact
 
       - name: Scan vulnerabilities (Trivy)
         run: |
           docker run --rm -v /var/run/docker.sock:/var/run/docker.sock \
-            aquasec/trivy:latest image --format json --output /tmp/trivy.json course-app:v2
-          COUNT=$(jq '[.Results[]?.Vulnerabilities[]?] | length' /tmp/trivy.json)
+            aquasec/trivy:latest image --format json course-app:v2 > trivy.json
+          COUNT=$(jq '[.Results[]?.Vulnerabilities[]?] | length' trivy.json)
           echo "TRIVY_FINDINGS=$COUNT"
+          jq -r '.Results[]?.Vulnerabilities[]? | "\(.VulnerabilityID) \(.Severity) \(.PkgName)"' trivy.json | head -n 10
 
       - name: Generate SBOM (Syft)
         run: |
           docker run --rm -v /var/run/docker.sock:/var/run/docker.sock \
-            anchore/syft:latest course-app:v2 -o json=/tmp/sbom.json
+            anchore/syft:latest course-app:v2 -o json > sbom.json
           echo "SBOM_COMPONENTS:"
-          jq -r '.artifacts[].name + " " + .artifacts[].version' /tmp/sbom.json 2>/dev/null | head -n 5 || \
-          jq -r '.artifacts[] | "\(.name) \(.version)"' /tmp/sbom.json | grep -E '^(alpine|musl|busybox|ssl_client)' | head -n 5
+          jq -r '.artifacts[] | "\(.name) \(.version)"' sbom.json | head -n 10
+          echo "SBOM_ALPINE_MUSL:"
+          jq -r '.artifacts[] | select(.name=="alpine" or .name=="musl") | "\(.name) \(.version)"' sbom.json
