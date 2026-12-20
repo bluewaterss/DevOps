@@ -4,8 +4,9 @@ title = "gitleaks config for DevOps semester project"
 useDefault = true
 
 [allowlist]
-description = "False positives in upstream Memos source"
+description = "False positives in upstream Memos source and seed dump"
 paths = [
   '''server/auth/token_test\.go''',
-  '''web/src/components/Settings/AccessTokenSection\.tsx'''
+  '''web/src/components/Settings/AccessTokenSection\.tsx''',
+  '''store/seed/sqlite/01__dump\.sql'''
 ]
